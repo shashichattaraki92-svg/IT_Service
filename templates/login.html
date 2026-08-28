@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Multi-Agent AI IT Service Desk</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0b0f19 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .login-wrapper {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            max-width: 980px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .brand-hero {
+            background: linear-gradient(145deg, #312e81 0%, #4338ca 40%, #6366f1 100%);
+            color: white;
+            padding: 3.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-hero::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, rgba(99, 102, 241, 0) 70%);
+            top: -50px;
+            right: -50px;
+            border-radius: 50%;
+        }
+        .login-nav-tabs .nav-link {
+            border: none;
+            padding: 0.85rem 1.25rem;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .login-nav-tabs .nav-link.active {
+            background-color: #eef2ff;
+            color: #4338ca;
+        }
+        .admin-nav-link.active {
+            background-color: #f5f3ff !important;
+            color: #7c3aed !important;
+        }
+        .quick-badge-btn {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+        }
+        .quick-badge-btn:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+            color: #3730a3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        <div class="row g-0">
+            <!-- Left Info Hero -->
+            <div class="col-lg-5 brand-hero d-none d-lg-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-10 border border-white border-opacity-20 mb-4">
+                        <i class="bi bi-cpu-fill text-warning"></i>
+                        <span class="small fw-semibold">Autonomous IT Service Desk</span>
+                    </div>
+                    
+                    <h2 class="display-6 fw-extrabold mb-3">Multi-Agent AI Desk</h2>
+                    <p class="text-white-50 lead fs-6 mb-4">
+                        Powered by 6 collaborative AI agents, LangGraph orchestration, and local LLMs for instant troubleshooting and enterprise resolution.
+                    </p>
+
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <div class="d-flex align-items-center gap-2 text-white-50 small">
+                            <i class="bi bi-check-circle-fill text-success"></i> Manager, RAG, and Evaluation Agents
+                        </div>
+                        <div class="d-flex align-items-center gap-2 text-white-50 small">
+                            <i class="bi bi-check-circle-fill text-success"></i> Real-time Incident History & Timeline
+                        </div>
+                        <div class="d-flex align-items-center gap-2 text-white-50 small">
+                            <i class="bi bi-check-circle-fill text-success"></i> Human Escalation Workflows
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-top border-white border-opacity-10">
+                    <small class="text-white-50 d-block">&copy; 2026 Designed & Built by <strong>Shashank S C</strong></small>
+                </div>
+            </div>
+
+            <!-- Right Form Section -->
+            <div class="col-lg-7 p-4 p-md-5">
+                <div class="mb-4">
+                    <h3 class="fw-bold text-dark mb-1">Sign In to Service Desk</h3>
+                    <p class="text-muted small">Select your portal to authenticate into the system.</p>
+                </div>
+
+                <!-- Tabs: Employee vs Admin -->
+                <ul class="nav nav-pills login-nav-tabs mb-4 bg-light p-1 rounded-3" id="loginTabs" role="tablist">
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 {% if not is_admin_mode %}active{% endif %}" id="employee-tab" data-bs-toggle="pill" data-bs-target="#employee-pane" type="button" role="tab">
+                            <i class="bi bi-person-fill me-1"></i> Employee Portal
+                        </button>
+                    </li>
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link admin-nav-link w-100 {% if is_admin_mode %}active{% endif %}" id="admin-tab" data-bs-toggle="pill" data-bs-target="#admin-pane" type="button" role="tab">
+                            <i class="bi bi-shield-lock-fill me-1"></i> IT Admin Portal
+                        </button>
+                    </li>
+                </ul>
+
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    {% for message in messages %}
+                      <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div class="tab-content" id="loginTabsContent">
+                    <!-- Employee Tab -->
+                    <div class="tab-pane fade {% if not is_admin_mode %}show active{% endif %}" id="employee-pane" role="tabpanel">
+                        <form method="POST" action="{{ url_for('views.login') }}">
+                            <div class="mb-3">
+                                <label for="emp_id" class="form-label fw-bold small text-muted">EMPLOYEE ID</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="text" class="form-control border-start-0 bg-light py-2" id="emp_id" name="employee_id" placeholder="e.g. EMP001" value="EMP001" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="emp_password" class="form-label fw-bold small text-muted">PASSWORD</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                                    <input type="password" class="form-control border-start-0 bg-light py-2" id="emp_password" name="password" placeholder="••••••••" value="password123" required>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mb-3 shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Log In as Employee
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Admin Tab -->
+                    <div class="tab-pane fade {% if is_admin_mode %}show active{% endif %}" id="admin-pane" role="tabpanel">
+                        <div class="p-3 mb-3 rounded-3 bg-purple bg-opacity-10 border border-purple border-opacity-25" style="background-color: #faf5ff; border: 1px solid #e9d5ff;">
+                            <div class="d-flex align-items-center gap-2 text-purple" style="color: #7e22ce;">
+                                <i class="bi bi-shield-shaded fs-5"></i>
+                                <span class="fw-bold small">Authorized IT Personnel & Administrators Only</span>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('views.login') }}">
+                            <div class="mb-3">
+                                <label for="admin_id" class="form-label fw-bold small text-muted">ADMIN USER ID</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-shield-lock text-muted"></i></span>
+                                    <input type="text" class="form-control border-start-0 bg-light py-2" id="admin_id" name="employee_id" placeholder="ADMIN01" value="ADMIN01" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="admin_password" class="form-label fw-bold small text-muted">ADMIN PASSWORD</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
+                                    <input type="password" class="form-control border-start-0 bg-light py-2" id="admin_password" name="password" placeholder="••••••••" value="admin123" required>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn w-100 py-2 fw-bold text-white mb-3 shadow-sm" style="background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);">
+                                <i class="bi bi-shield-check me-2"></i>Access Admin Workspace
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- One Click Quick Demo Credentials -->
+                <div class="mt-4 pt-3 border-top">
+                    <small class="fw-bold text-muted text-uppercase d-block mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">Quick Demo One-Click Fill</small>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <button type="button" class="quick-badge-btn" onclick="fillCreds('EMP001', 'password123', 'employee')">
+                                <i class="bi bi-person-badge text-primary me-1"></i> John Doe (EMP001)
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="quick-badge-btn" onclick="fillCreds('ADMIN01', 'admin123', 'admin')">
+                                <i class="bi bi-shield-fill text-purple me-1" style="color: #7e22ce;"></i> Admin (ADMIN01)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillCreds(id, pass, role) {
+            if (role === 'admin') {
+                const triggerEl = document.querySelector('#admin-tab');
+                bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+                document.getElementById('admin_id').value = id;
+                document.getElementById('admin_password').value = pass;
+            } else {
+                const triggerEl = document.querySelector('#employee-tab');
+                bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+                document.getElementById('emp_id').value = id;
+                document.getElementById('emp_password').value = pass;
+            }
+        }
+    </script>
+</body>
+</html>

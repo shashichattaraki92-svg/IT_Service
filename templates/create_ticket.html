@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Submit IT Request - Multi-Agent AI Desk{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-11">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1" style="color: #0f172a;">Submit IT Service Request</h2>
+                <p class="text-muted mb-0">Our autonomous multi-agent AI will analyze your issue, query company knowledge, and provide instant troubleshooting.</p>
+            </div>
+            <a href="{{ url_for('views.tickets') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> All Tickets
+            </a>
+        </div>
+        
+        <!-- Ticket Submission Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 p-md-5">
+                <!-- Quick Preset Prompts Chips -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        <i class="bi bi-stars text-warning me-1"></i> Instant Demo Scenarios (Click to Fill)
+                    </label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="prompt-chip" onclick="fillPrompt('VPN is failing to connect', 'I am working from home and the GlobalProtect VPN client refuses to connect. It gives a connection timeout error.')">
+                            <i class="bi bi-shield-lock text-primary"></i> VPN Issue (Auto-Resolves)
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="fillPrompt('Wi-Fi connected but no internet', 'My laptop says connected to Company_Secure Wi-Fi but webpages do not load and DNS seems stuck.')">
+                            <i class="bi bi-wifi text-info"></i> Wi-Fi DNS Issue
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="fillPrompt('Forgot company password', 'I got locked out of my corporate email and need to reset my Active Directory password.')">
+                            <i class="bi bi-key text-warning"></i> Password Reset
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="fillPrompt('Office printer is not printing', 'The network printer on the 3rd floor is showing in error state with documents stuck in queue.')">
+                            <i class="bi bi-printer text-secondary"></i> Printer Error
+                        </button>
+                        <button type="button" class="prompt-chip text-danger-emphasis border-danger-subtle" onclick="fillPrompt('MacBook screen black and smoke smell', 'My MacBook Pro suddenly shut down, the power charger light is off and there is a burning plastic smell from the vent.')">
+                            <i class="bi bi-exclamation-octagon-fill text-danger"></i> Hardware Failure (Escalates)
+                        </button>
+                    </div>
+                </div>
+
+                <form id="createTicketForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="employeeId" class="form-label fw-bold small text-muted">EMPLOYEE ID</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-badge text-muted"></i></span>
+                                <input type="text" class="form-control bg-light border-start-0 py-2 fw-semibold" id="employeeId" value="{{ current_user.employee_id }}" readonly>
+                            </div>
+                            <div class="form-text small">Authenticated user ID</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">AUTHENTICATED USER</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-check text-success"></i></span>
+                                <input type="text" class="form-control bg-light border-start-0 py-2 text-muted" value="{{ current_user.name }} ({{ current_user.department }})" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-bold small text-muted">ISSUE TITLE</label>
+                        <input type="text" class="form-control py-2" id="title" placeholder="Brief summary of the problem..." required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold small text-muted">DETAILED DESCRIPTION</label>
+                        <textarea class="form-control" id="description" rows="4" placeholder="Describe what you were doing, error messages received, and your device behavior..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-bold w-100 py-3 shadow-sm" id="submitBtn">
+                        <i class="bi bi-cpu-fill me-2"></i>Submit & Run AI Agent Workflow
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Processing & Timeline Section -->
+        <div id="processingSection" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-diagram-3 text-primary me-2"></i>Multi-Agent Execution Pipeline</h4>
+                <span class="badge bg-primary" id="processingStatusBadge">Autonomous Processing</span>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4 border-start border-primary border-4">
+                <div class="card-body p-4">
+                    <div id="timelineContainer" class="timeline-container">
+                        <!-- Timeline items injected via JS -->
+                    </div>
+                    
+                    <div class="d-flex flex-column align-items-center justify-content-center py-3 d-none" id="processingSpinner">
+                        <div class="spinner-border text-primary mb-2" role="status" style="width: 2.5rem; height: 2.5rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span class="text-muted fw-semibold small">Agents are analyzing, searching knowledge base, and generating steps...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Result Section -->
+            <div id="resultSection" class="d-none">
+                <h4 class="fw-bold mb-3 text-dark"><i class="bi bi-check2-circle text-success me-2"></i>Final AI Resolution</h4>
+                <div class="card shadow-sm border-0 mb-4" id="resultCard">
+                    <div class="card-body p-4 p-md-5" id="resultContent">
+                        <!-- Result injected via JS -->
+                    </div>
+                    <div class="card-footer bg-light border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Resolution generated autonomously</span>
+                        <a href="#" id="viewTicketBtn" class="btn btn-primary btn-sm px-3 fw-semibold">
+                            View Full Ticket Details <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillPrompt(title, desc) {
+        document.getElementById('title').value = title;
+        document.getElementById('description').value = desc;
+        document.getElementById('title').focus();
+    }
+</script>
+{% endblock %}
